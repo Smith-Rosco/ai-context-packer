@@ -1,0 +1,23 @@
+{
+  "name": "ai-packer",
+  "version": "1.0.0",
+  "description": "AI Context Packer CLI",
+  "type": "module",
+  "main": "index.js",
+  "bin": {
+    "acp": "./bin/acp.js"
+  },
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "dependencies": {
+    "chalk": "^5.3.0",
+    "commander": "^11.1.0",
+    "fs-extra": "^11.2.0",
+    "ignore": "^5.3.0",
+    "ora": "^7.0.1"
+  }
+}

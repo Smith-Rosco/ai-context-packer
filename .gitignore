@@ -1,0 +1,15 @@
+# .gitignore 完整推荐配置（Node.js项目）
+node_modules/
+.env
+.env.local
+.env.development.local
+.env.test.local
+.env.production.local
+dist/
+build/
+coverage/
+*.log
+.idea/
+.vscode/
+*.swp
+*.swo
