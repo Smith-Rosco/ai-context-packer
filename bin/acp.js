@@ -76,10 +76,14 @@ program
       // 4. 生成项目结构树
       spinner.text = 'Generating project tree...';
       const treeStr = await createTree(config, ig);
-      const treeFilePath = path.join(config.output, 'project_tree.txt');
+      
+      // [Modification]: 重命名为 00_project_tree.txt 以便排序置顶
+      const treeFileName = '00_project_tree.txt'; 
+      const treeFilePath = path.join(config.output, treeFileName);
+      
       await fs.writeFile(treeFilePath, treeStr);
       
-      // 5. 打包文件 (Phase 2.2 新增)
+      // 5. 打包文件
       spinner.text = 'Packing files...';
       const stats = await packFiles(config, ig);
       
@@ -90,9 +94,9 @@ program
       // 输出统计面板
       console.log('\n' + chalk.bold('📊 Summary:'));
       console.log(`   - Output Dir : ${chalk.cyan(path.relative(process.cwd(), config.output))}`);
-      console.log(`   - Tree File  : ${chalk.cyan('project_tree.txt')}`);
+      // [Modification]: 更新日志显示
+      console.log(`   - Tree File  : ${chalk.cyan(treeFileName)}`); 
       console.log(`   - Packed     : ${chalk.green(stats.processed)} files`);
-      // console.log(`   - Skipped    : ${chalk.gray(stats.skipped)} files`); // 可选
       console.log(chalk.magenta('\n✨ AI Context is ready! Upload the output folder to your AI assistant.'));
 
     } catch (error) {

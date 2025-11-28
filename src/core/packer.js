@@ -110,8 +110,9 @@ async function processDirectory(currentPath, config, ig, existingNames, stats) {
  */
 export async function packFiles(config, ig) {
   const existingNames = new Set();
-  // 预先占位 project_tree.txt，防止有文件刚好叫这个名字而被覆盖
-  existingNames.add('project_tree.txt');
+  
+  // [Modification]: 预先占位新的树文件名
+  existingNames.add('00_project_tree.txt');
 
   const stats = { processed: 0, skipped: 0 };
   
