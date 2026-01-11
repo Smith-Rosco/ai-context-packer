@@ -1,6 +1,5 @@
-/**
- * @file src/core/config.js
- */
+// src/core/config.js
+
 import path from 'path';
 import fs from 'fs-extra';
 import { pathToFileURL } from 'url';
@@ -11,7 +10,7 @@ export const DEFAULT_CONFIG = {
   output: "./ai-context",
   ignore: {
     useGitIgnore: true,
-    patterns: ["node_modules", ".git", "dist", ".DS_Store"]
+    patterns: ["node_modules", ".git", "dist", ".DS_Store", "ai-context"]
   },
   files: {
     include: [".js", ".ts", ".jsx", ".tsx", ".vue", ".json", ".md", ".css", ".html"],
@@ -21,32 +20,47 @@ export const DEFAULT_CONFIG = {
 
 export async function loadConfig() {
   const cwd = process.cwd();
-  const configPath = path.resolve(cwd, 'ai-packer.config.js');
-  let userConfig = {};
+  
+  // 1. 优先查找 .mjs (强制 ESM), 其次查找 .js
+  const configFiles = ['ai-packer.config.mjs', 'ai-packer.config.js'];
+  let configPath = null;
 
-  if (await fs.pathExists(configPath)) {
-    try {
-      const configUrl = pathToFileURL(configPath).href;
-      const imported = await import(configUrl);
-      userConfig = imported.default || {};
-      console.log(chalk.green(`✅ Loaded config from: ai-packer.config.js`));
-    } catch (error) {
-      console.error(chalk.red(`❌ Error loading config file:`), error);
-      process.exit(1);
+  for (const file of configFiles) {
+    const p = path.resolve(cwd, file);
+    if (await fs.pathExists(p)) {
+      configPath = p;
+      break;
     }
-  } else {
-    console.log(chalk.gray(`ℹ️  No config file found, using defaults.`));
   }
 
-  const finalConfig = {
-    ...DEFAULT_CONFIG,
-    ...userConfig,
-    ignore: { ...DEFAULT_CONFIG.ignore, ...(userConfig.ignore || {}) },
-    files: { ...DEFAULT_CONFIG.files, ...(userConfig.files || {}) }
-  };
+  if (!configPath) {
+    console.log(chalk.gray(`ℹ️ No config file found, using defaults.`));
+    return DEFAULT_CONFIG;
+  }
 
-  finalConfig.entry = path.resolve(cwd, finalConfig.entry);
-  finalConfig.output = path.resolve(cwd, finalConfig.output);
+  console.log(chalk.gray(`ℹ️ Loading config from: ${path.basename(configPath)}`));
 
-  return finalConfig;
+  try {
+    // 必须使用 file:// 协议导入绝对路径
+    // 增加时间戳参数防止 import 缓存（在 watch 模式下有用，虽然这里是 CLI）
+    const fileUrl = `${pathToFileURL(configPath).href}?t=${Date.now()}`;
+    const mod = await import(fileUrl);
+    
+    // 兼容 export default 和 module.exports
+    return {
+      ...DEFAULT_CONFIG,
+      ...(mod.default || mod),
+    };
+  } catch (error) {
+    console.error(chalk.red(`❌ Error loading config file:`));
+    
+    // 如果是 .js 文件且报 export 错误，给出具体修复建议
+    if (configPath.endsWith('.js') && error.message.includes('Unexpected token \'export\'')) {
+      console.error(chalk.yellow(`💡 Tip: Your project seems to be CommonJS, but the config uses ESM syntax.`));
+      console.error(chalk.yellow(`   Please rename 'ai-packer.config.js' to 'ai-packer.config.mjs'.`));
+    } else {
+      console.error(error);
+    }
+    process.exit(1);
+  }
 }

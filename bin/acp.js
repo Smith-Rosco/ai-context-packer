@@ -33,17 +33,21 @@ program
   .command('init')
   .description('Initialize a configuration file')
   .action(async () => {
-    const targetFile = path.resolve(process.cwd(), 'ai-packer.config.js');
+    // [Modification]: 默认生成 .mjs 文件以确保 ESM 兼容性
+    const targetFileName = 'ai-packer.config.mjs'; 
+    const targetFile = path.resolve(process.cwd(), targetFileName);
     
-    if (await fs.pathExists(targetFile)) {
-      console.log(chalk.yellow('⚠️  Configuration file already exists: ai-packer.config.js'));
+    // 同时也检查是否存在旧版 .js
+    const legacyFile = path.resolve(process.cwd(), 'ai-packer.config.js');
+    
+    if (await fs.pathExists(targetFile) || await fs.pathExists(legacyFile)) {
+      console.log(chalk.yellow(`⚠️  Configuration file already exists.`));
       return;
     }
 
     try {
-      // 写入模板文件 (去除模板字符串首尾的换行)
       await fs.outputFile(targetFile, defaultConfigTemplate.trim());
-      console.log(chalk.green('✅ Successfully created: ai-packer.config.js'));
+      console.log(chalk.green(`✅ Successfully created: ${targetFileName}`));
     } catch (error) {
       console.error(chalk.red('❌ Failed to create config file:'), error);
     }

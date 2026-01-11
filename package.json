@@ -1,17 +1,35 @@
 {
-  "name": "ai-packer",
+  "name": "ai-context-packer",
   "version": "1.0.0",
-  "description": "AI Context Packer CLI",
+  "description": "A CLI tool to transform codebase into AI-ready context slices.",
   "type": "module",
-  "main": "index.js",
   "bin": {
     "acp": "./bin/acp.js"
   },
+  "main": "./src/core/packer.js",
+  "engines": {
+    "node": ">=16.14.0"
+  },
+  "files": [
+    "bin",
+    "src",
+    "README.md"
+  ],
   "scripts": {
+    "dev": "node ./bin/acp.js",
+    "start": "node ./bin/acp.js",
     "test": "echo \"Error: no test specified\" && exit 1"
   },
-  "keywords": [],
-  "author": "",
+  "keywords": [
+    "ai",
+    "context",
+    "cli",
+    "packer",
+    "llm",
+    "chatgpt",
+    "productivity"
+  ],
+  "author": "milo",
   "license": "ISC",
   "dependencies": {
     "chalk": "^5.3.0",
